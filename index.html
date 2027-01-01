@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Linkedin Jobs Search</title>
+  <title>LinkedIn Jobs &amp; Posts Search</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #f5f7fa; color: #172b3a; font: 15px/1.6 system-ui, sans-serif; }
@@ -14,6 +14,9 @@
     h2 { margin: 0 0 8px; font-size: 18px; line-height: 1.4; font-weight: 600; }
     p { margin: 0; color: #617080; }
     .card { background: white; border: 1px solid #e0e6ec; border-radius: 18px; padding: 28px; box-shadow: 0 8px 32px #172b3a05; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e7ecf1; }
+    .tab { flex: 1 1 0; min-height: 40px; height: 40px; padding: 6px 16px; border-radius: 9px; font-size: 14px; }
+    .tab[aria-selected=true] { border-color: #0a66c2; background: #edf5ff; color: #0a66c2; }
     fieldset { padding: 0; border: 0; margin: 0 0 28px; min-width: 0; }
     legend { padding: 0; margin-bottom: 4px; font-size: 16px; font-weight: 700; }
     .hint { font-size: 13px; margin-bottom: 12px; }
@@ -30,12 +33,28 @@
     button, .primary { min-height: 44px; border-radius: 9px; font: inherit; font-weight: 600; cursor: pointer; }
     button { border: 1px solid #dae1e8; background: #fff; color: #34495c; padding: 9px 16px; }
     button:hover { background: #f5f7fa; }
-    .add-row button, .config-actions button { min-height: 32px; height: 32px; padding: 4px 12px; border-radius: 7px; font-size: 13px; }
+    button:disabled { opacity: .55; cursor: default; }
+    button:disabled:hover { background: #fff; }
+    .add-row button, .config-actions button, #add-post-row { min-height: 32px; height: 32px; padding: 4px 12px; border-radius: 7px; font-size: 13px; }
+    .post-row { padding: 12px; margin-bottom: 10px; border: 1px solid #e7ecf1; border-radius: 10px; background: #fbfcfd; }
+    .post-row-head { display: flex; align-items: flex-start; gap: 8px; }
+    .post-row select { flex: 0 0 auto; width: 68px; height: 32px; border: 1px solid #dae1e8; border-radius: 7px; padding: 4px 6px; background: #fff; color: #34495c; font: inherit; font-size: 13px; }
+    .post-row-items { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1; min-width: 0; min-height: 32px; }
+    .post-item { display: inline-flex; align-items: center; max-width: 100%; height: 24px; border: 1px solid #dae1e8; border-radius: 7px; background: #edf5ff; font-size: 12px; overflow: hidden; }
+    .post-item span { padding: 0 4px 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .post-item button { width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: #34495c; font-size: 14px; line-height: 1; }
+    .post-item button:hover { background: #fff0f0; color: #b42318; }
+    .remove-post-row { flex: 0 0 auto; width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 7px; font-size: 16px; line-height: 1; }
+    .remove-post-row:hover { background: #fff0f0; color: #b42318; }
+    .post-row-add { margin-top: 8px; }
+    .post-row-add input { flex: 1; min-width: 0; }
+    #add-post-row { margin-top: 4px; }
     .config-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
     .config-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     #config-status { font-size: 13px; margin-top: 6px; }
     #roles, #locations, #arrangements { gap: 6px; align-items: flex-start; }
     #arrangements .choice span { min-height: 0; height: 24px; padding: 0 8px; border-radius: 7px; font-size: 12px; line-height: 22px; white-space: nowrap; }
+    #date-posted .choice span { min-height: 0; height: 32px; padding: 0 12px; border-radius: 8px; line-height: 30px; white-space: nowrap; }
     .removable-choice { display: flex; flex: 0 0 auto; width: max-content; max-width: 100%; height: 24px; }
     .removable-choice .choice { min-width: 0; }
     .removable-choice .choice span { display: block; min-height: 0; height: 24px; padding: 0 8px; border-radius: 7px 0 0 7px; font-size: 12px; line-height: 22px; white-space: nowrap; overflow-wrap: normal; overflow: hidden; text-overflow: ellipsis; }
@@ -46,29 +65,34 @@
     .primary { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 13px 18px; text-decoration: none; background: #0a66c2; color: white; }
     .primary:hover { background: #0856a4; }
     .primary[aria-disabled=true] { background: #dce3e9; color: #687887; cursor: default; }
-    #summary { margin-bottom: 12px; font-size: 13px; }
+    #summary, #posts-summary { margin-bottom: 12px; font-size: 13px; }
     details { margin-top: 18px; font-size: 13px; }
     summary { cursor: pointer; color: #617080; }
-    #url { display: block; width: 100%; height: 116px; margin: 12px 0; padding: 12px; resize: vertical; border: 1px solid #dae1e8; border-radius: 9px; color: #34495c; background: #f8fafc; font: 12px/1.6 monospace; }
-    #status { font-size: 13px; margin-top: 10px; }
+    #url, #posts-url, #posts-query { display: block; width: 100%; margin: 12px 0; padding: 12px; resize: vertical; border: 1px solid #dae1e8; border-radius: 9px; color: #34495c; background: #f8fafc; font: 12px/1.6 monospace; }
+    #url { height: 116px; }
+    #posts-query { height: 84px; margin: 0 0 10px; }
+    .field-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .field-head .hint { margin-bottom: 0; }
+    #reset-posts-query { min-height: 28px; height: 28px; padding: 2px 10px; border-radius: 7px; font-size: 12px; }
+    #status, #posts-status { font-size: 13px; margin-top: 10px; }
     footer { text-align: center; margin-top: 20px; font-size: 12px; color: #718090; }
-    @media (max-width: 480px) { main { margin: 28px auto; } .card { padding: 20px; } .location-row { flex-wrap: wrap; } .location-row label { flex: 1 1 100%; } .location-row button { width: 100%; } }
+    @media (max-width: 480px) { main { margin: 28px auto; } .card { padding: 20px; } .location-row { flex-wrap: wrap; } .location-row label { flex: 1 1 100%; } .location-row button { width: 100%; } .post-row-head { gap: 6px; } #reset-posts-query { height: 32px; } }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <h1>Linkedin Jobs Search</h1>
-      <h2>Multiple roles. Multiple locations. One search.</h2>
-      <p>LinkedIn limits how many job roles and locations you can select. This tool lets you add as many as you like and combine them into one search. Select the roles and locations you want, then click Find jobs on LinkedIn to open your search in a new tab.</p>
+      <h1>LinkedIn Jobs &amp; Posts Search</h1>
+      <h2>Multiple roles. Multiple keywords. One search.</h2>
+      <p>LinkedIn limits how many filters you can combine in one search. Use the Jobs tab to combine as many roles and locations as you like, or the Posts tab to build keyword groups and find posts mentioning job openings. Open your search in a new tab with one click.</p>
       <div class="config-actions">
-        <button id="export-config" type="button" title="Download your job titles and locations as a JSON file">
+        <button id="export-config" type="button" title="Download your roles, locations, and post keyword groups as a JSON file">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
           </svg>
           Save preferences
         </button>
-        <button id="import-config" type="button" title="Load job titles and locations from a saved JSON file">
+        <button id="import-config" type="button" title="Load roles, locations, and post keyword groups from a saved JSON file">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4"/>
           </svg>
@@ -79,13 +103,18 @@
       <p id="config-status" role="status"></p>
     </header>
     <div class="card">
+      <div class="tabs" role="tablist" aria-label="Search type">
+        <button id="tab-jobs" class="tab" role="tab" type="button" aria-selected="true" aria-controls="panel-jobs">Jobs</button>
+        <button id="tab-posts" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-posts">Posts</button>
+      </div>
+      <div id="panel-jobs" role="tabpanel" aria-labelledby="tab-jobs">
       <fieldset>
         <legend>Which job roles interest you?</legend>
         <p class="hint">Choose one or more roles to include in the same search. Add as many as you need, or use × to remove a role from your list.</p>
         <div id="roles" class="choices"></div>
         <form id="add-role" class="add-row">
           <label for="role-name">Add another job role
-            <input id="role-name" type="text" placeholder="e.g. Product Manager" maxlength="120" required>
+            <input id="role-name" type="text" placeholder="Job title, e.g. Product Manager" maxlength="120" required>
           </label>
           <button type="submit">Add role</button>
         </form>
@@ -96,10 +125,10 @@
         <div id="locations" class="choices"></div>
         <form id="add-location" class="add-row location-row">
           <label for="location-name">City, region, or country
-            <input id="location-name" type="text" placeholder="e.g. Berlin" maxlength="100" required>
+            <input id="location-name" type="text" placeholder="Location name, e.g. Berlin" maxlength="100" required>
           </label>
           <label for="location-id">LinkedIn location ID
-            <input id="location-id" type="text" placeholder="e.g. 103035651" aria-describedby="location-id-help" inputmode="numeric" pattern="[0-9]+" maxlength="20" required>
+            <input id="location-id" type="text" placeholder="Location ID, e.g. 103035651" aria-describedby="location-id-help" inputmode="numeric" pattern="[0-9]+" maxlength="20" required>
           </label>
           <button type="submit">Add location</button>
         </form>
@@ -123,7 +152,40 @@
         </details>
         <p id="status" role="status"></p>
       </div>
-      <noscript>Enable JavaScript in your browser to choose your preferences and build a job search link.</noscript>
+      </div>
+      <div id="panel-posts" role="tabpanel" aria-labelledby="tab-posts" hidden>
+        <fieldset>
+          <legend>Keyword groups</legend>
+          <p class="hint">Type a keyword and press comma to add it to a row. Add as many keywords as you like. Each row joins its keywords with AND or OR, and rows are combined with AND. For example, an AND row with nodejs and sql plus an OR row with Berlin and Japan searches for (nodejs AND sql) AND (Berlin OR Japan).</p>
+          <div id="post-rows"></div>
+          <button id="add-post-row" type="button">Add row</button>
+        </fieldset>
+        <fieldset>
+          <legend>Date posted</legend>
+          <p class="hint" id="date-posted-hint">When should posts have been published?</p>
+          <div id="date-posted" class="choices" role="radiogroup" aria-labelledby="date-posted-hint">
+            <label class="choice"><input type="radio" name="date-posted" value="past-24h"><span>Past 24 hours</span></label>
+            <label class="choice"><input type="radio" name="date-posted" value="past-week"><span>Past week</span></label>
+            <label class="choice"><input type="radio" name="date-posted" value="past-month" checked><span>Past month</span></label>
+          </div>
+        </fieldset>
+        <div class="result">
+          <p id="posts-summary" aria-live="polite"></p>
+          <div class="field-head">
+            <label class="hint" for="posts-query">Search query (editable)</label>
+            <button id="reset-posts-query" type="button">Reset query from rows</button>
+          </div>
+          <textarea id="posts-query" spellcheck="false"></textarea>
+          <a id="posts-search" class="primary" target="_blank" rel="noopener noreferrer" aria-disabled="true">Search posts on LinkedIn <span aria-hidden="true">↗</span></a>
+          <details>
+            <summary>View or copy this post search link</summary>
+            <textarea id="posts-url" aria-label="Your LinkedIn post search link" readonly></textarea>
+            <button id="posts-copy" type="button">Copy search link</button>
+          </details>
+          <p id="posts-status" role="status"></p>
+        </div>
+      </div>
+      <noscript>Enable JavaScript in your browser to choose your preferences and build a search link.</noscript>
     </div>
     <footer>Not affiliated with LinkedIn. Built by <a href="https://shajanjacob.com/">Shajan</a></footer>
   </main>
@@ -138,6 +200,14 @@
     const searchLink = document.getElementById('search');
     const urlPreview = document.getElementById('url');
     const status = document.getElementById('status');
+    const postsSearch = document.getElementById('posts-search');
+    const postsUrlPreview = document.getElementById('posts-url');
+    const postsStatus = document.getElementById('posts-status');
+    const postsQuery = document.getElementById('posts-query');
+    const postRowsContainer = document.getElementById('post-rows');
+    const dateOptions = ['past-24h', 'past-week', 'past-month'];
+    let postsQueryEdited = false;
+    let activeTab = 'jobs';
 
     function addChoice(group, label, value, checked = true) {
       const container = document.getElementById(group);
@@ -175,7 +245,7 @@
             || chip.previousElementSibling?.querySelector('button')
             || document.getElementById(group === 'roles' ? 'role-name' : 'location-name');
           chip.remove();
-          updateUrl();
+          updateUrls();
           saveChoices();
           nextFocus.focus();
         });
@@ -190,22 +260,160 @@
       return Array.from(document.querySelectorAll(`#${group} input:checked`), input => input.value);
     }
 
-    function restoreChoices() {
-      try {
-        const saved = JSON.parse(localStorage.getItem('linkedin-jobs.choices'));
-        for (const group of ['roles', 'locations']) {
-          if (!Array.isArray(saved?.[group])) continue;
-          document.getElementById(group).replaceChildren();
-          for (const choice of saved[group]) {
-            if (!choice || typeof choice.label !== 'string' || typeof choice.value !== 'string') continue;
-            if (!choice.label.trim() || !choice.value.trim()) continue;
-            if (group === 'locations' && !/^[0-9]{1,20}$/.test(choice.value)) continue;
-            addChoice(group, choice.label, choice.value, choice.checked !== false);
-          }
+    function setTab(name) {
+      activeTab = name === 'posts' ? 'posts' : 'jobs';
+      const isPosts = activeTab === 'posts';
+      document.getElementById('tab-jobs').setAttribute('aria-selected', String(!isPosts));
+      document.getElementById('tab-posts').setAttribute('aria-selected', String(isPosts));
+      document.getElementById('panel-jobs').hidden = isPosts;
+      document.getElementById('panel-posts').hidden = !isPosts;
+    }
+
+    function addPostItem(row, value) {
+      const item = String(value).trim();
+      if (!item) return;
+      const itemsBox = row.querySelector('.post-row-items');
+      const exists = Array.from(itemsBox.querySelectorAll('.post-item span'))
+        .some(span => span.textContent.toLowerCase() === item.toLowerCase());
+      if (exists) return;
+      const chip = document.createElement('span');
+      chip.className = 'post-item';
+      const text = document.createElement('span');
+      text.textContent = item;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', `Remove ${item}`);
+      remove.title = `Remove ${item}`;
+      remove.addEventListener('click', () => {
+        chip.remove();
+        updatePostsFromRows();
+      });
+      chip.append(text, remove);
+      itemsBox.append(chip);
+    }
+
+    function updatePostsFromRows() {
+      refreshPostsQuery();
+      updatePostsUrl();
+      saveChoices();
+    }
+
+    function addPostRow(operator = 'AND', items = []) {
+      const row = document.createElement('div');
+      row.className = 'post-row';
+      const head = document.createElement('div');
+      head.className = 'post-row-head';
+      const select = document.createElement('select');
+      select.className = 'post-row-operator';
+      select.setAttribute('aria-label', 'Group operator');
+      for (const op of ['AND', 'OR']) {
+        const option = document.createElement('option');
+        option.value = op;
+        option.textContent = op;
+        select.append(option);
+      }
+      select.value = operator === 'OR' ? 'OR' : 'AND';
+      select.addEventListener('change', updatePostsFromRows);
+      const itemsBox = document.createElement('div');
+      itemsBox.className = 'post-row-items';
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove-post-row';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', 'Remove keyword group');
+      remove.title = 'Remove keyword group';
+      remove.addEventListener('click', () => {
+        row.remove();
+        updatePostsFromRows();
+      });
+      head.append(select, itemsBox, remove);
+
+      const form = document.createElement('form');
+      form.className = 'add-row post-row-add';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'post-row-input';
+      input.placeholder = 'e.g. nodejs, then press comma';
+      input.maxLength = 120;
+      input.setAttribute('aria-label', 'Add keyword to this group');
+      form.append(input);
+      const commitInput = () => {
+        if (!input.value.trim()) return;
+        for (const item of input.value.split(',')) addPostItem(row, item);
+        input.value = '';
+        updatePostsFromRows();
+      };
+      input.addEventListener('keydown', event => {
+        if (event.key === ',') {
+          event.preventDefault();
+          commitInput();
         }
+      });
+      input.addEventListener('blur', commitInput);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        commitInput();
+        input.focus();
+      });
+
+      row.append(head, form);
+      postRowsContainer.append(row);
+      for (const item of Array.isArray(items) ? items : []) {
+        if (typeof item === 'string') addPostItem(row, item);
+      }
+    }
+
+    function getPostRows() {
+      return Array.from(postRowsContainer.querySelectorAll('.post-row'), row => ({
+        operator: row.querySelector('.post-row-operator').value,
+        items: Array.from(row.querySelectorAll('.post-row-items .post-item span'), span => span.textContent)
+      }));
+    }
+
+    function applyPostsSettings(posts) {
+      if (!posts || typeof posts !== 'object') return;
+      postRowsContainer.replaceChildren();
+      if (Array.isArray(posts.rows)) {
+        for (const row of posts.rows) {
+          if (!row || !['AND', 'OR'].includes(row.operator)) continue;
+          const items = Array.isArray(row.items)
+            ? row.items.filter(item => typeof item === 'string')
+            : typeof row.keywords === 'string' ? row.keywords.split(',') : [];
+          addPostRow(row.operator, items);
+        }
+      }
+      if (!postRowsContainer.children.length) addPostRow();
+      if (dateOptions.includes(posts.datePosted)) {
+        const radio = document.querySelector(`#date-posted input[value="${posts.datePosted}"]`);
+        if (radio) radio.checked = true;
+      }
+      postsQueryEdited = false;
+      if (typeof posts.query === 'string' && posts.queryEdited === true) {
+        postsQuery.value = posts.query;
+        postsQueryEdited = true;
+      }
+      if (posts.tab === 'jobs' || posts.tab === 'posts') setTab(posts.tab);
+    }
+
+    function restoreChoices() {
+      let saved;
+      try {
+        saved = JSON.parse(localStorage.getItem('linkedin-jobs.choices'));
       } catch {
         return;
       }
+      for (const group of ['roles', 'locations']) {
+        if (!Array.isArray(saved?.[group])) continue;
+        document.getElementById(group).replaceChildren();
+        for (const choice of saved[group]) {
+          if (!choice || typeof choice.label !== 'string' || typeof choice.value !== 'string') continue;
+          if (!choice.label.trim() || !choice.value.trim()) continue;
+          if (group === 'locations' && !/^[0-9]{1,20}$/.test(choice.value)) continue;
+          addChoice(group, choice.label, choice.value, choice.checked !== false);
+        }
+      }
+      applyPostsSettings(saved?.posts);
     }
 
     function getConfig() {
@@ -217,6 +425,13 @@
           checked: input.checked
         }));
       }
+      config.posts = {
+        rows: getPostRows(),
+        datePosted: document.querySelector('#date-posted input:checked')?.value || 'past-month',
+        query: postsQuery.value,
+        queryEdited: postsQueryEdited,
+        tab: activeTab
+      };
       return config;
     }
 
@@ -234,13 +449,31 @@
           }
         }
       }
+      if (config.posts !== undefined) {
+        const posts = config.posts;
+        if (!posts || typeof posts !== 'object') throw new Error('The posts settings must be an object.');
+        if (posts.rows !== undefined) {
+          if (!Array.isArray(posts.rows)) throw new Error('Post keyword rows must be an array.');
+          for (const row of posts.rows) {
+            const validItems = row && (row.items === undefined || (Array.isArray(row.items) && row.items.every(item => typeof item === 'string')));
+            const validKeywords = row && (row.keywords === undefined || typeof row.keywords === 'string');
+            if (!row || typeof row !== 'object' || !['AND', 'OR'].includes(row.operator) || !validItems || !validKeywords) {
+              throw new Error('Each post keyword row needs an AND or OR operator and an items array of strings.');
+            }
+          }
+        }
+        if (posts.datePosted !== undefined && !dateOptions.includes(posts.datePosted)) throw new Error('Date posted must be past-24h, past-week, or past-month.');
+        if (posts.query !== undefined && typeof posts.query !== 'string') throw new Error('The saved query must be text.');
+        if (posts.queryEdited !== undefined && typeof posts.queryEdited !== 'boolean') throw new Error('The query edited flag must be true or false.');
+        if (posts.tab !== undefined && !['jobs', 'posts'].includes(posts.tab)) throw new Error('The active tab must be jobs or posts.');
+      }
       return config;
     }
 
     function configFilename(date = new Date()) {
       const day = String(date.getDate()).padStart(2, '0');
       const month = String(date.getMonth() + 1).padStart(2, '0');
-      return `linkedin-job-search-enricher-config-${day}-${month}-${date.getFullYear()}.json`;
+      return `linkedin-search-preferences-${day}-${month}-${date.getFullYear()}.json`;
     }
 
     function saveChoices() {
@@ -248,12 +481,60 @@
         localStorage.setItem('linkedin-jobs.choices', JSON.stringify(getConfig()));
         return true;
       } catch {
-        status.textContent = 'Your changes work for now, but this browser couldn’t save them. Use Save preferences to keep a copy.';
+        configStatus.textContent = 'Your changes work for now, but this browser couldn’t save them. Use Save preferences to keep a copy.';
         return false;
       }
     }
 
-    function updateUrl() {
+    function generatePostQuery() {
+      const groups = [];
+      for (const row of getPostRows()) {
+        const items = row.items.map(value => value.trim().replace(/"/g, '')).filter(Boolean);
+        if (!items.length) continue;
+        const quoted = items.map(value => `"${value}"`);
+        groups.push(items.length > 1 ? '(' + quoted.join(` ${row.operator} `) + ')' : quoted[0]);
+      }
+      return groups.join(' AND ');
+    }
+
+    function refreshPostsQuery() {
+      if (!postsQueryEdited) postsQuery.value = generatePostQuery();
+    }
+
+    function updatePostsUrl() {
+      const query = postsQuery.value.trim();
+      const datePosted = document.querySelector('#date-posted input:checked')?.value || 'past-month';
+      const dateLabel = document.querySelector('#date-posted input:checked')?.nextElementSibling.textContent || 'Past month';
+      postsStatus.textContent = '';
+      if (!query) {
+        postsSearch.removeAttribute('href');
+        postsSearch.setAttribute('aria-disabled', 'true');
+        postsUrlPreview.value = '';
+        document.getElementById('posts-copy').disabled = true;
+        document.getElementById('posts-summary').textContent = 'Add at least one keyword or enter a search query.';
+        return;
+      }
+      const groupCount = getPostRows().filter(row => row.items.some(value => value.trim())).length;
+      const encode = value => encodeURIComponent(value).replace(/\(/g, '%28').replace(/\)/g, '%29');
+      const href = 'https://www.linkedin.com/search/results/content/?'
+        + 'keywords=' + encode(query)
+        + '&origin=FACETED_SEARCH'
+        + '&sortBy=' + encode('["date_posted"]')
+        + '&datePosted=' + encode(JSON.stringify([datePosted]));
+      postsSearch.href = href;
+      postsSearch.setAttribute('aria-disabled', 'false');
+      postsUrlPreview.value = href;
+      document.getElementById('posts-copy').disabled = false;
+      document.getElementById('posts-summary').textContent = `Your post search: ${groupCount} keyword group${groupCount === 1 ? '' : 's'} · ${dateLabel}`;
+    }
+
+    function updateUrls() {
+      refreshPostsQuery();
+      updateJobUrl();
+      updatePostsUrl();
+    }
+
+    function updateJobUrl() {
       const roles = selected('roles');
       const geoIds = selected('locations');
       const arrangements = selected('arrangements');
@@ -278,6 +559,37 @@
     }
 
     restoreChoices();
+    if (!postRowsContainer.children.length) addPostRow();
+    document.getElementById('tab-jobs').addEventListener('click', () => { setTab('jobs'); saveChoices(); });
+    document.getElementById('tab-posts').addEventListener('click', () => { setTab('posts'); saveChoices(); });
+    document.getElementById('add-post-row').addEventListener('click', () => {
+      addPostRow();
+      const inputs = postRowsContainer.querySelectorAll('.post-row-input');
+      inputs[inputs.length - 1].focus();
+      saveChoices();
+    });
+    postsQuery.addEventListener('input', () => {
+      postsQueryEdited = true;
+      updatePostsUrl();
+      saveChoices();
+    });
+    document.getElementById('reset-posts-query').addEventListener('click', () => {
+      postsQueryEdited = false;
+      refreshPostsQuery();
+      updatePostsUrl();
+      saveChoices();
+    });
+    document.getElementById('posts-copy').addEventListener('click', async () => {
+      if (!postsUrlPreview.value) return;
+      try {
+        await navigator.clipboard.writeText(postsUrlPreview.value);
+        postsStatus.textContent = 'Search link copied. You can paste it anywhere.';
+      } catch {
+        postsUrlPreview.focus();
+        postsUrlPreview.select();
+        postsStatus.textContent = 'Automatic copying isn’t available. Copy the highlighted search link manually.';
+      }
+    });
     const needsDefaults = !document.querySelector('#roles input, #locations input');
     if (needsDefaults) {
       roleTitles.forEach(role => addChoice('roles', role, role));
@@ -285,7 +597,7 @@
     }
     ['On-site', 'Hybrid', 'Remote'].forEach(arrangement => addChoice('arrangements', arrangement, arrangement.toLowerCase()));
     document.querySelectorAll('.choices').forEach(group => group.addEventListener('change', () => {
-      updateUrl();
+      updateUrls();
       saveChoices();
     }));
 
@@ -302,7 +614,7 @@
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-      configStatus.textContent = 'Downloading your job titles and locations. Keep this file to load them later.';
+      configStatus.textContent = 'Downloading your preferences. Keep this file to load them later.';
     });
 
     document.getElementById('import-config').addEventListener('click', () => configFile.click());
@@ -317,9 +629,11 @@
             addChoice(group, choice.label, choice.value, choice.checked !== false);
           }
         }
-        updateUrl();
+        applyPostsSettings(config.posts);
+        if (!postRowsContainer.children.length) addPostRow();
+        updateUrls();
         configStatus.textContent = saveChoices()
-          ? 'Your saved job titles and locations are loaded and saved in this browser.'
+          ? 'Your saved preferences are loaded and saved in this browser.'
           : 'Your preferences are loaded for now, but this browser couldn’t save them for next time.';
       } catch (error) {
         configStatus.textContent = error instanceof SyntaxError
@@ -337,7 +651,7 @@
       if (!value) return;
       addChoice('roles', value, value);
       input.value = '';
-      updateUrl();
+      updateUrls();
       saveChoices();
       input.focus();
     });
@@ -349,7 +663,7 @@
       if (!name.value.trim() || !/^[0-9]+$/.test(id.value)) return;
       addChoice('locations', name.value.trim(), id.value);
       event.target.reset();
-      updateUrl();
+      updateUrls();
       saveChoices();
       name.focus();
     });
@@ -366,7 +680,7 @@
       }
     });
 
-    updateUrl();
+    updateUrls();
     if (needsDefaults) saveChoices();
   </script>
 </body>

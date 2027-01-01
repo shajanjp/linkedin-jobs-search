@@ -1,4 +1,4 @@
-# Linkedin Jobs Search
+# LinkedIn Jobs & Posts Search
 
 ### Multiple roles. Multiple locations. One search.
 
@@ -12,8 +12,9 @@ Open `index.html` in your browser - no installation or build step required.
 - Optionally include on-site, hybrid, or remote as search keywords.
 - Click **Find jobs on LinkedIn** to open LinkedIn Jobs with your selected roles and locations in a new tab, or copy the combined search link.
 - Roles and locations are saved in browser storage and can be exported or imported as JSON.
+- Switch to the **Posts** tab to search LinkedIn posts mentioning job openings. Add keyword rows, choose **AND** or **OR** for each row, and add as many keyword items as you like to each row by typing a keyword and pressing comma (Enter and comma-separated pasted text also work). Items in a row join with the row's operator and rows combine with AND, so an AND row with `nodejs` and `sql` plus an OR row with `Berlin` and `Japan` gives `("nodejs" AND "sql") AND ("Berlin" OR "Japan")`. The generated query is editable. Choose posts from the past 24 hours, past week, or past month, sorted by date posted.
 
-To add a location, copy its `geoId` from a LinkedIn Jobs search URL. Work arrangements are included as keywords.
+To add a location, copy its `geoId` from a LinkedIn Jobs search URL. Work arrangements are included as keywords. Post search settings, the edited query, and the active tab are saved with your existing preferences.
 
 Built with plain HTML, CSS, and JavaScript.
 
