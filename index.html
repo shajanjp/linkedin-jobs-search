@@ -156,7 +156,7 @@
       <div id="panel-posts" role="tabpanel" aria-labelledby="tab-posts" hidden>
         <fieldset>
           <legend>Keyword groups</legend>
-          <p class="hint">Type a keyword and press comma to add it to a row. Add as many keywords as you like. Each row joins its keywords with AND or OR, and rows are combined with AND. For example, an AND row with nodejs and sql plus an OR row with Berlin and Japan searches for (nodejs AND sql) AND (Berlin OR Japan).</p>
+          <p class="hint">Type a keyword and press comma to add it to a row. Add as many keywords as you like. Rows with AND join their keywords with spaces (LinkedIn treats spaces as an implicit AND), rows with OR use an explicit OR, and rows are combined with spaces to avoid LinkedIn's AND operator limit. For example, an AND row with nodejs and sql plus an OR row with Berlin and Japan searches for nodejs sql ("Berlin" OR "Japan").</p>
           <div id="post-rows"></div>
           <button id="add-post-row" type="button">Add row</button>
         </fieldset>
@@ -492,9 +492,14 @@
         const items = row.items.map(value => value.trim().replace(/"/g, '')).filter(Boolean);
         if (!items.length) continue;
         const quoted = items.map(value => `"${value}"`);
-        groups.push(items.length > 1 ? '(' + quoted.join(` ${row.operator} `) + ')' : quoted[0]);
+        if (row.operator === 'OR' && items.length > 1) {
+          groups.push('(' + quoted.join(' OR ') + ')');
+        } else {
+          // Implicit AND via spaces avoids counting against LinkedIn's AND limit.
+          groups.push(quoted.join(' '));
+        }
       }
-      return groups.join(' AND ');
+      return groups.join(' ');
     }
 
     function refreshPostsQuery() {
